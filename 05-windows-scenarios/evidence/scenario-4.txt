@@ -1,0 +1,39 @@
+﻿# Scenario 4 - DC01 - 2026-12-17 00:52
+
+PS> Get-SmbShareAccess Sales | Select-Object Name, AccountName, AccessRight
+
+Name  AccountName                      AccessRight
+----  -----------                      -----------
+Sales NT AUTHORITY\Authenticated Users      Change
+
+PS> (Get-Acl C:\Shares\Sales).Access | Select-Object IdentityReference, FileSystemRights, AccessControlType
+
+IdentityReference         FileSystemRights AccessControlType
+-----------------         ---------------- -----------------
+NT AUTHORITY\SYSTEM            FullControl             Allow
+BUILTIN\Administrators         FullControl             Allow
+LAB\DL_Share_Sales_RW  Modify, Synchronize             Allow
+
+PS> Get-ADPrincipalGroupMembership joao.santos | Select-Object Name
+
+Name        
+----        
+Domain Users
+
+PS> Get-ADGroupMember DL_Share_Sales_RW | Select-Object Name, objectClass
+
+Name     objectClass
+----     -----------
+GG_Sales group
+
+PS> Add-ADGroupMember GG_Sales -Members joao.santos
+
+
+PS> Get-ADPrincipalGroupMembership joao.santos | Select-Object Name
+
+Name        
+----        
+Domain Users
+GG_Sales
+
+Tell the user to sign out and in (new Kerberos ticket with the new group), or run klist purge on the PC.

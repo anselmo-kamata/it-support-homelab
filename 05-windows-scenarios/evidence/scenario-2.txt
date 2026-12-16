@@ -1,0 +1,23 @@
+﻿# Scenario 2 - DC01 - 2026-12-17 00:52
+
+PS> Get-UserStatus piotr.lis | Select-Object User, Enabled, LockedOut, PasswordExpired, LastLogon
+
+
+User            : piotr.lis
+Enabled         : False
+LockedOut       : False
+PasswordExpired : True
+LastLogon       :
+
+PS> Get-ADUser piotr.lis -Properties whenChanged, Description | Select-Object SamAccountName, Enabled, whenChanged, Description
+
+SamAccountName Enabled whenChanged            Description
+-------------- ------- -----------            -----------
+piotr.lis        False 12/17/2026 12:52:14 AM
+
+PS> Enable-ADAccount piotr.lis
+
+
+PS> (Get-ADUser piotr.lis).Enabled
+True
+

@@ -1,0 +1,27 @@
+﻿# Scenario 1 - DC01 - 2026-12-17 00:52
+
+PS> Get-UserStatus anna.nowak | Select-Object User, Enabled, LockedOut, BadLogonCount, LastBadPassword, PasswordExpired
+
+
+User            : anna.nowak
+Enabled         : True
+LockedOut       : True
+BadLogonCount   : 5
+LastBadPassword : 12/17/2026 12:52:11 AM
+PasswordExpired : True
+
+PS> Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4740} -MaxEvents 1 | Select-Object TimeCreated, @{n='User';e={$_.Properties[0].Value}}, @{n='CallerComputer';e={$_.Properties[1].Value}}
+
+TimeCreated            User       CallerComputer
+-----------            ----       --------------
+12/17/2026 12:52:11 AM anna.nowak DC01
+
+PS> Unlock-ADAccount anna.nowak
+
+
+PS> Get-UserStatus anna.nowak | Select-Object User, LockedOut
+
+User       LockedOut
+----       ---------
+anna.nowak     False
+

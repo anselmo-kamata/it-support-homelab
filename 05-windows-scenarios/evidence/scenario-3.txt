@@ -1,0 +1,17 @@
+﻿# Scenario 3 - DC01 - 2026-12-17 00:52
+
+PS> Get-UserStatus maria.silva | Select-Object User, PasswordExpired, PasswordLastSet
+
+User        PasswordExpired PasswordLastSet
+----        --------------- ---------------
+maria.silva            True
+
+PS> Get-ADDefaultDomainPasswordPolicy | Select-Object MaxPasswordAge, MinPasswordLength, LockoutThreshold
+
+MaxPasswordAge MinPasswordLength LockoutThreshold
+-------------- ----------------- ----------------
+90.00:00:00                   12                5
+
+PS> Set-ADUser maria.silva -ChangePasswordAtLogon $true; 'User sets a new password at the Windows logon screen (Ctrl+Alt+Del > Change a password).'
+User sets a new password at the Windows logon screen (Ctrl+Alt+Del > Change a password).
+

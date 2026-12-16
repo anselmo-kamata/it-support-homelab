@@ -1,0 +1,14 @@
+﻿# Scenario 6 - DC01 - 2026-12-17 00:52
+
+PS> New-Starter -FirstName Lena -LastName Kurek -CopyGroupsFrom kasia.zielinska -Ticket REQ-1001 -InitialPassword $pw
+
+User       Department Enabled Groups  
+----       ---------- ------- ------  
+lena.kurek Sales         True GG_Sales
+
+PS> Remove-Leaver -Identity marek.duda -Ticket REQ-1002
+
+SamAccountName Enabled DistinguishedName                                              Description                                      
+-------------- ------- -----------------                                              -----------                                      
+marek.duda       False CN=Marek Duda,OU=Disabled Users,OU=LAB Company,DC=lab,DC=local Left 2026-12-17 (REQ-1002). Groups were: GG_Sales
+

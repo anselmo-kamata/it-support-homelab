@@ -1,0 +1,44 @@
+﻿PS> Get-PCHealthReport -HtmlPath .\evidence\pc-health.html
+
+
+Computer      : DESKTOP-MS29NQ2
+OS            : Microsoft Windows 11 Home build 26300
+Uptime        : 0d 1h 50m
+CpuLoadPct    : 26
+RamGB         : 15.9
+RamFreePct    : 38
+PendingReboot : False
+Defender      : RealTime=True, Signatures 0 day(s) old
+Disks         : {@{Drive=C:; SizeGB=475.8; FreeGB=13.8; FreePct=3}, @{Drive=D:; SizeGB=931.5; FreeGB=93.8; FreePct=10}}
+Warnings      : {Drive C: has only 3% free., Drive D: has only 10% free.}
+
+
+
+
+PS> Test-NetworkPath | Format-Table
+
+Step                      Result Detail                                                                                 
+----                      ------ ------                                                                                 
+1 Adapter up with gateway PASS   Wi-Fi                                                                                  
+2 Valid IPv4 (not APIPA)  PASS   192.168.0.27                                                                           
+3 Gateway replies         PASS   192.168.0.1                                                                            
+4 DNS resolves            PASS   www.microsoft.com -> 2a02:26f0:3780:c80::356e (servers: ISP resolvers, redacted)
+5 HTTPS port 443 open     PASS   www.microsoft.com : 443                                                                
+
+
+
+PS> Get-RecentErrors -Hours 24 -Top 5
+
+Count Source                                                    EventId LastSeen               Message                                                                                                  
+----- ------                                                    ------- --------               -------                                                                                                  
+    8 .NET Runtime                                                 1023 12/16/2026 8:56:11 PM  Description: A .NET application failed.                                                                  
+    3 nvlddmkm                                                       13 12/16/2026 10:29:07 PM                                                                                                          
+    2 Microsoft-Windows-Windows Firewall With Advanced Security    2042 12/16/2026 8:38:32 PM  Config Read Failed                                                                                       
+    2 Microsoft-Windows-BitLocker-Driver                          24641 12/16/2026 8:38:17 PM  An unexpected error was encountered attempting to retrieve the BitLocker volume master key during rest...
+    1 EventLog                                                     6008 12/16/2026 8:38:30 PM  The previous system shutdown at 21:08:32 on ‎15.‎12.‎2026 was unexpected.                                
+
+
+
+PS> Clear-UserTemp -OlderThanDays 7 -WhatIf
+  Preview: 1057 files older than 7 days, 471.3 MB would be removed (nothing deleted in preview mode).
+

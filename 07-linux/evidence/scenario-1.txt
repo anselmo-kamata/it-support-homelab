@@ -1,0 +1,31 @@
+# Scenario 1 - DESKTOP-MS29NQ2 - 2026-12-16 22:23
+
+$ sudo -u piotr.lis touch /srv/shares/finance/report.xlsx
+  touch: cannot touch '/srv/shares/finance/report.xlsx': Permission denied
+
+$ id piotr.lis
+  uid=1001(piotr.lis) gid=1004(piotr.lis) groups=1004(piotr.lis)
+
+$ ls -ld /srv/shares/finance
+  drwxrws---+ 2 root finance 4096 Dec 16 22:23 /srv/shares/finance
+
+$ getfacl -p /srv/shares/finance
+  # file: /srv/shares/finance
+  # owner: root
+  # group: finance
+  # flags: -s-
+  user::rwx
+  group::rwx
+  group:it:r-x
+  mask::rwx
+  other::---
+  
+
+$ usermod -aG finance piotr.lis
+
+$ id piotr.lis
+  uid=1001(piotr.lis) gid=1004(piotr.lis) groups=1004(piotr.lis),1000(finance)
+
+$ sudo -u piotr.lis touch /srv/shares/finance/report.xlsx && ls -l /srv/shares/finance/report.xlsx
+  -rw-rw-r-- 1 piotr.lis finance 0 Dec 16 22:23 /srv/shares/finance/report.xlsx
+

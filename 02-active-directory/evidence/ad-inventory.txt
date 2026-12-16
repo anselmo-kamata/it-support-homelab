@@ -1,0 +1,72 @@
+﻿# Active Directory inventory - DC01 - 2026-12-17 00:53
+
+PS> Get-ADDomain | Select DNSRoot, NetBIOSName, DomainMode, PDCEmulator
+
+
+DNSRoot     : lab.local
+NetBIOSName : LAB
+DomainMode  : Windows2016Domain
+PDCEmulator : DC01.lab.local
+
+
+
+PS> Get-ADOrganizationalUnit -Filter * -SearchBase 'OU=LAB Company,DC=lab,DC=local' -Properties ProtectedFromAccidentalDeletion
+
+DistinguishedName                                  ProtectedFromAccidentalDeletion
+-----------------                                  -------------------------------
+OU=Computers,OU=LAB Company,DC=lab,DC=local                                   True
+OU=Disabled Users,OU=LAB Company,DC=lab,DC=local                              True
+OU=Finance,OU=Users,OU=LAB Company,DC=lab,DC=local                            True
+OU=Groups,OU=LAB Company,DC=lab,DC=local                                      True
+OU=HR,OU=Users,OU=LAB Company,DC=lab,DC=local                                 True
+OU=IT,OU=Users,OU=LAB Company,DC=lab,DC=local                                 True
+OU=LAB Company,DC=lab,DC=local                                                True
+OU=Sales,OU=Users,OU=LAB Company,DC=lab,DC=local                              True
+OU=Users,OU=LAB Company,DC=lab,DC=local                                       True
+
+
+PS> Get-ADGroup -Filter 'Name -like "GG_*" -or Name -like "DL_*"' | members
+
+Group                     Scope Members                                 
+-----                     ----- -------                                 
+DL_Share_Finance_RW DomainLocal GG_Finance                              
+DL_Share_HR_RW      DomainLocal GG_HR                                   
+DL_Share_IT_RW      DomainLocal GG_IT                                   
+DL_Share_Sales_RW   DomainLocal GG_Sales                                
+GG_Finance               Global Anna Nowak, Piotr Lis, Ewa Kowalska     
+GG_Helpdesk              Global Tomek Mazur                             
+GG_HR                    Global Maria Silva, Jan Wojcik                 
+GG_IT                    Global Tomek Mazur, Adam Krol                  
+GG_Sales                 Global Kasia Zielinska, Joao Santos, Lena Kurek
+
+
+PS> Get-ADUser -Filter * -SearchBase 'OU=LAB Company,DC=lab,DC=local' -Properties Department,Title,Manager,Enabled
+
+Name            SamAccountName  Department Title                 Enabled Manager     
+----            --------------  ---------- -----                 ------- -------     
+Anna Nowak      anna.nowak      Finance    Accountant               True Ewa Kowalska
+Ewa Kowalska    ewa.kowalska    Finance    Finance Manager          True             
+Piotr Lis       piotr.lis       Finance    Financial Analyst        True Ewa Kowalska
+Jan Wojcik      jan.wojcik      HR         HR Manager               True             
+Maria Silva     maria.silva     HR         HR Specialist            True Jan Wojcik  
+Adam Krol       adam.krol       IT         IT Manager               True             
+Tomek Mazur     tomek.mazur     IT         IT Support Technician    True Adam Krol   
+Joao Santos     joao.santos     Sales      Customer Success (PT)    True Marek Duda  
+Kasia Zielinska kasia.zielinska Sales      Account Executive        True Marek Duda  
+Lena Kurek      lena.kurek      Sales      Account Executive        True Marek Duda  
+Marek Duda      marek.duda      Sales      Sales Manager           False             
+
+
+PS> Get-ADObject -Filter 'objectClass -eq "computer"' (redirected default container)
+OU=Computers,OU=LAB Company,DC=lab,DC=local
+
+PS> Delegated rights of GG_Helpdesk on OU=Users (schema GUIDs resolved)
+
+IdentityReference       ActiveDirectoryRights On             For         
+-----------------       --------------------- --             ---         
+LAB\GG_Helpdesk   ReadProperty, WriteProperty lockoutTime    user objects
+LAB\GG_Helpdesk   ReadProperty, WriteProperty pwdLastSet     user objects
+LAB\GG_Helpdesk                 ExtendedRight Reset Password user objects
+
+
+

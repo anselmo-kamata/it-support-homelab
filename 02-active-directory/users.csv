@@ -1,0 +1,11 @@
+FirstName,LastName,Department,Title,Manager
+Anna,Nowak,Finance,Accountant,Ewa.Kowalska
+Piotr,Lis,Finance,Financial Analyst,Ewa.Kowalska
+Ewa,Kowalska,Finance,Finance Manager,
+Maria,Silva,HR,HR Specialist,Jan.Wojcik
+Jan,Wojcik,HR,HR Manager,
+Kasia,Zielinska,Sales,Account Executive,Marek.Duda
+Marek,Duda,Sales,Sales Manager,
+Joao,Santos,Sales,Customer Success (PT),Marek.Duda
+Tomek,Mazur,IT,IT Support Technician,Adam.Krol
+Adam,Krol,IT,IT Manager,

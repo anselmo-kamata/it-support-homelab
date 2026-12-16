@@ -1,0 +1,31 @@
+# Scenario 2 - DESKTOP-MS29NQ2 - 2026-12-16 22:23
+
+$ curl -s -o /dev/null -w '%{http_code}' http://localhost || echo ' connection failed'
+  000 connection failed
+
+$ systemctl is-active nginx
+  failed
+
+$ journalctl -u nginx --no-pager -n 5
+  Dec 16 22:23:36 DESKTOP-MS29NQ2 nginx[893]: 2026/12/16 22:23:36 [emerg] 893#893: invalid parameter "listen" in /etc/nginx/sites-enabled/default:23
+  Dec 16 22:23:36 DESKTOP-MS29NQ2 nginx[893]: nginx: configuration file /etc/nginx/nginx.conf test failed
+  Dec 16 22:23:36 DESKTOP-MS29NQ2 systemd[1]: nginx.service: Control process exited, code=exited, status=1/FAILURE
+  Dec 16 22:23:36 DESKTOP-MS29NQ2 systemd[1]: nginx.service: Failed with result 'exit-code'.
+  Dec 16 22:23:36 DESKTOP-MS29NQ2 systemd[1]: Failed to start nginx.service - A high performance web server and a reverse proxy server.
+
+$ nginx -t
+  2026/12/16 22:23:36 [emerg] 909#909: invalid parameter "listen" in /etc/nginx/sites-enabled/default:23
+  nginx: configuration file /etc/nginx/nginx.conf test failed
+
+$ sed -i 's/listen 80 default_server$/listen 80 default_server;/' /etc/nginx/sites-available/default
+
+$ nginx -t
+  nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+  nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+$ systemctl restart nginx && systemctl is-active nginx
+  active
+
+$ curl -s http://localhost
+  <h1>LAB intranet</h1><p>Status: OK</p>
+

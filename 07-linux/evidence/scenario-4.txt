@@ -1,0 +1,19 @@
+# Scenario 4 - DESKTOP-MS29NQ2 - 2026-12-16 22:23
+
+$ passwd -S maria.silva
+  maria.silva L 2026-12-16 0 99999 7 -1
+
+$ chage -l maria.silva | head -4
+  Last password change					: Dec 16, 2026
+  Password expires					: never
+  Password inactive					: never
+  Account expires						: never
+
+$ passwd -u maria.silva
+  passwd: password changed.
+
+$ chage -d 0 maria.silva   # forces a new password at next login
+
+$ passwd -S maria.silva
+  maria.silva P 1970-01-01 0 99999 7 -1
+

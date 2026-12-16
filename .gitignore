@@ -1,0 +1,4 @@
+﻿.lab-secrets.local.json
+*.iso
+*.vdi
+evidence/raw/

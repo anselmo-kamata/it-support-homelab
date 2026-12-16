@@ -1,0 +1,23 @@
+# Scenario 6 - DESKTOP-MS29NQ2 - 2026-12-16 22:23
+
+$ curl -s -m 3 http://intranet.lab.local || echo 'timeout'
+  timeout
+
+$ getent hosts intranet.lab.local
+  10.10.10.250    intranet.lab.local
+
+$ grep intranet /etc/hosts
+  10.10.10.250 intranet.lab.local
+
+$ ip -4 addr show lo | grep inet
+      inet 127.0.0.1/8 scope host lo
+      inet 10.255.255.254/32 brd 10.255.255.254 scope global lo
+
+$ sed -i 's/^10.10.10.250 intranet.lab.local/127.0.0.1 intranet.lab.local/' /etc/hosts
+
+$ getent hosts intranet.lab.local
+  127.0.0.1       intranet.lab.local
+
+$ curl -s http://intranet.lab.local
+  <h1>LAB intranet</h1><p>Status: OK</p>
+

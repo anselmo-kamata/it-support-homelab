@@ -1,0 +1,30 @@
+# Scenario 3 - DESKTOP-MS29NQ2 - 2026-12-16 22:23
+
+$ df -h /
+  Filesystem      Size  Used Avail Use% Mounted on
+  /dev/sdd       1007G  4.6G  952G   1% /
+
+$ du -xh /var/log --max-depth=2 2>/dev/null | sort -rh | head -5
+  3.1G	/var/log/legacyapp
+  3.1G	/var/log
+  25M	/var/log/journal/9bf4b331fde44d4cbeb8ec9ef4b77bb5
+  25M	/var/log/journal
+  64K	/var/log/apt
+
+$ ls -lh /var/log/legacyapp/
+  total 3.1G
+  -rw-r--r-- 1 root root 3.0G Dec 16 22:23 app.log
+
+$ : > /var/log/legacyapp/app.log
+
+$ printf '/var/log/legacyapp/*.log {\n  daily\n  rotate 7\n  compress\n  maxsize 100M\n  missingok\n  notifempty\n  copytruncate\n}\n' > /etc/logrotate.d/legacyapp
+
+$ logrotate -d /etc/logrotate.d/legacyapp 2>&1 | tail -3
+    Now: 2026-12-16 22:23
+    Last rotated at 2026-12-16 22:00
+    log does not need rotating (log has already been rotated)
+
+$ df -h /
+  Filesystem      Size  Used Avail Use% Mounted on
+  /dev/sdd       1007G  1.6G  955G   1% /
+

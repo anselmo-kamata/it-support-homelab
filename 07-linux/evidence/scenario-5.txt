@@ -1,0 +1,21 @@
+# Scenario 5 - DESKTOP-MS29NQ2 - 2026-12-16 22:23
+
+$ cat /etc/cron.d/nightly-backup
+  0 2 * * * root backup.sh
+
+$ ls -l /usr/local/sbin/backup.sh
+  -rw-r--r-- 1 root root 70 Dec 16 22:23 /usr/local/sbin/backup.sh
+
+$ grep -i cron /var/log/syslog 2>/dev/null | tail -3 || journalctl -u cron --no-pager -n 3
+  2026-12-16T22:23:03.434886+01:00 DESKTOP-MS29NQ2 (cron)[196]: cron.service: Referenced but unset environment variable evaluates to an empty string: EXTRA_OPTS
+  2026-12-16T22:23:03.434888+01:00 DESKTOP-MS29NQ2 cron[196]: (CRON) INFO (pidfile fd = 3)
+  2026-12-16T22:23:03.434891+01:00 DESKTOP-MS29NQ2 cron[196]: (CRON) INFO (Running @reboot jobs)
+
+$ chmod 750 /usr/local/sbin/backup.sh
+
+$ echo '0 2 * * * root /usr/local/sbin/backup.sh >> /var/log/backup.log 2>&1' > /etc/cron.d/nightly-backup
+
+$ /usr/local/sbin/backup.sh && ls -lh /tmp/finance-*.tgz
+  tar: Removing leading `/' from member names
+  -rw-r--r-- 1 root root 180 Dec 16 22:23 /tmp/finance-2026-12-16.tgz
+
