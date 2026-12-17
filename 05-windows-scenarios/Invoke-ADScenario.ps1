@@ -5,7 +5,7 @@
   .\Invoke-ADScenario.ps1 -Scenario 1 -Mode Fix     # prints every command and its output, like a ticket work log
 #>
 param([Parameter(Mandatory)] [ValidateRange(1,6)] [int] $Scenario,
-      [Parameter(Mandatory)] [ValidateSet('Break','Fix')] [string] $Mode)
+      [Parameter(Mandatory)] [ValidateSet('Break','Fix','Verify')] [string] $Mode)
 Import-Module ActiveDirectory
 Import-Module "$PSScriptRoot\..\02-active-directory\HelpdeskAD.psm1" -Force
 function Run([scriptblock] $sb) {
@@ -49,11 +49,15 @@ switch ("$Scenario-$Mode") {
   '5-Break' { Remove-DnsServerResourceRecord -ZoneName lab.local -Name ws01 -RRType A -Force -ErrorAction SilentlyContinue
               Add-DnsServerResourceRecordA -ZoneName lab.local -Name ws01 -IPv4Address 10.10.10.199 }
   '5-Fix'   { Run { Resolve-DnsName ws01.lab.local -Server 127.0.0.1 | Select-Object Name, IPAddress }
-              Run { Test-NetConnection ws01.lab.local -Port 445 -WarningAction SilentlyContinue | Select-Object ComputerName, RemoteAddress, TcpTestSucceeded }
+              Run { Test-NetConnection ws01.lab.local -Port 5985 -WarningAction SilentlyContinue | Select-Object ComputerName, RemoteAddress, TcpTestSucceeded }
               Run { Get-DhcpServerv4Lease -ScopeId 10.10.10.0 | Select-Object IPAddress, HostName, AddressState }
               Run { Get-DnsServerResourceRecord -ZoneName lab.local -Name ws01 | Remove-DnsServerResourceRecord -ZoneName lab.local -Force }
-              Run { 'On WS01: ipconfig /registerdns (or restart the DHCP client) re-creates the correct record.' }
-              Run { Start-Sleep 20; Resolve-DnsName ws01.lab.local -Server 127.0.0.1 | Select-Object Name, IPAddress } }
+              'Next: on WS01 run ipconfig /registerdns (remote session by IP from the DHCP lease, or ask the user), then -Mode Verify.' }
+  '5-Verify' { Run { Resolve-DnsName ws01.lab.local -Server 127.0.0.1 -DnsOnly | Select-Object Name, IPAddress }
+              Run { Get-DnsClientCache -Entry ws01.lab.local -ErrorAction SilentlyContinue | Select-Object Entry, Data, TimeToLive }
+              # The server is right now, but this machine still caches the old answer until its TTL runs out
+              Run { Clear-DnsClientCache; 'DNS client cache cleared' }
+              Run { Test-NetConnection ws01.lab.local -Port 5985 -WarningAction SilentlyContinue | Select-Object ComputerName, RemoteAddress, TcpTestSucceeded } }
 
   # 6. New starter onboarding + leaver offboarding (normal requests, not incidents)
   '6-Break' { }

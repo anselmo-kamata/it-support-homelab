@@ -1,0 +1,44 @@
+﻿# Domain join - WS01 - 2026-12-17 01:47
+PS> ipconfig /all (lab adapter)
+
+
+InterfaceAlias     : Ethernet
+IPv4Address        : {10.10.10.100}
+IPv4DefaultGateway : {MSFT_NetRoute (InstanceID = ":8:8:8:9:55@55;:8;:8;:8;55;")}
+DNSServer          : {MSFT_DNSClientServerAddress (Name = "6", CreationClassName = "", SystemCreationClassName = "", SystemName = "23"), MSFT_DNSClientServerAddress (Name = "6", 
+                     CreationClassName = "", SystemCreationClassName = "", SystemName = "2")}
+
+
+
+PS> Resolve-DnsName lab.local / _ldap._tcp.dc._msdcs.lab.local (SRV)
+
+Name      IPAddress  
+----      ---------  
+lab.local 10.10.10.10
+
+
+
+Name                           NameTarget     Port
+----                           ----------     ----
+_ldap._tcp.dc._msdcs.lab.local dc01.lab.local  389
+
+
+PS> Test-NetConnection dc01.lab.local -Port 389
+
+
+ComputerName     : dc01.lab.local
+RemoteAddress    : 10.10.10.10
+TcpTestSucceeded : True
+
+
+
+PS> Add-Computer -DomainName lab.local -Restart
+
+
+ComputerName : WS01
+HasSucceeded : True
+
+The changes will take effect after you restart the computer WS01.
+
+
+

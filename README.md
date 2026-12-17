@@ -41,15 +41,17 @@ Each part has the scripts that build it, the faults I broke on purpose, how I fo
           NAT network "LabNet" 10.10.10.0/24
                 |                         |
    DC01  10.10.10.10               WS01  DHCP 10.10.10.100-199
-   Windows Server 2022             Windows 11 Enterprise
+   Windows Server 2022             Windows Server 2022 Desktop*
    AD DS, DNS, DHCP, file shares   domain joined, user PC
+
+   * Windows 11 needs 2 vCPUs, which this host cannot run (see 01-build)
 
    Ubuntu 24.04 (WSL2): nginx intranet, SSH, cron, osTicket (Apache + MariaDB)
 ```
 
 ## Running it yourself
 
-1. Install VirtualBox and download the free evaluation ISOs of Windows Server 2022 and Windows 11 Enterprise.
+1. Install VirtualBox and download the free evaluation ISO of Windows Server 2022 (and Windows 11 Enterprise if your host can run a 2-vCPU VM).
 2. `01-build/New-LabVM.ps1` creates DC01 and WS01 with an unattended install.
 3. On DC01: `01-build/Install-LabDC.ps1`, then `02-active-directory/New-LabOrgStructure.ps1` and `03-group-policy/New-LabPolicies.ps1`.
 4. Linux: `sudo bash 07-linux/setup.sh && sudo bash 07-linux/run-all.sh`.

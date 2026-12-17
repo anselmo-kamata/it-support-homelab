@@ -1,0 +1,62 @@
+# Scenario 5 - stale DNS record for WS01 - 2026-12-17 02:04
+# Remote support to WS01 uses PowerShell remoting (WinRM, TCP 5985)
+
+PS> Resolve-DnsName ws01.lab.local -Server 127.0.0.1 | Select-Object Name, IPAddress
+
+Name           IPAddress   
+----           ---------   
+ws01.lab.local 10.10.10.199
+
+PS> Test-NetConnection ws01.lab.local -Port 5985 -WarningAction SilentlyContinue | Select-Object ComputerName, RemoteAddress, TcpTestSucceeded
+
+ComputerName   RemoteAddress TcpTestSucceeded
+------------   ------------- ----------------
+ws01.lab.local 10.10.10.199             False
+
+PS> Get-DhcpServerv4Lease -ScopeId 10.10.10.0 | Select-Object IPAddress, HostName, AddressState
+
+IPAddress    HostName       AddressState
+---------    --------       ------------
+10.10.10.100 WS01.lab.local Active
+
+PS> Get-DnsServerResourceRecord -ZoneName lab.local -Name ws01 | Remove-DnsServerResourceRecord -ZoneName lab.local -Force
+
+
+Next: on WS01 run ipconfig /registerdns (remote session by IP from the DHCP lease, or ask the user), then -Mode Verify.
+
+--- on WS01 ---
+PS> ipconfig /registerdns
+Windows IP Configuration
+
+Registration of the DNS resource records for all adapters of this computer has been initiated. Any errors will be reported in the Event Viewer in 15 minutes.
+
+
+VBoxManage.exe: error: Error starting guest session (current status is: starting)
+VBoxManage.exe: error: Waiting for guest process failed: VERR_DUPLICATE
+VBoxManage.exe: error: Details: code VBOX_E_IPRT_ERROR (0x80bb0005), component GuestSessionWrap, interface IGuestSession, callee IUnknown
+VBoxManage.exe: error: Context: "WaitForArray(ComSafeArrayAsInParam(aSessionWaitFlags), 30 * 1000, &enmWaitResult)" at line 772 of file VBoxManageGuestCtrl.cpp
+
+--- back on DC01 ---
+PS> Resolve-DnsName ws01.lab.local -Server 127.0.0.1 -DnsOnly | Select-Object Name, IPAddress
+
+Name           IPAddress   
+----           ---------   
+ws01.lab.local 10.10.10.100
+
+PS> Get-DnsClientCache -Entry ws01.lab.local -ErrorAction SilentlyContinue | Select-Object Entry, Data, TimeToLive
+
+Entry          Data         TimeToLive
+-----          ----         ----------
+ws01.lab.local 10.10.10.199       3167
+ws01.lab.local 10.10.10.199       3167
+
+PS> Clear-DnsClientCache; 'DNS client cache cleared'
+DNS client cache cleared
+
+PS> Test-NetConnection ws01.lab.local -Port 5985 -WarningAction SilentlyContinue | Select-Object ComputerName, RemoteAddress, TcpTestSucceeded
+
+ComputerName   RemoteAddress TcpTestSucceeded
+------------   ------------- ----------------
+ws01.lab.local 10.10.10.100              True
+
+

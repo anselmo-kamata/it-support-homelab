@@ -31,5 +31,14 @@ Each scenario is broken on purpose and then fixed by [`Invoke-ADScenario.ps1`](I
 - **Leaver:** `Remove-Leaver marek.duda` disables, records date, ticket and previous groups in the description, removes groups and moves the account to `Disabled Users`.
 - Evidence: [scenario-6.txt](evidence/scenario-6.txt)
 
-### WIN-005 · Stale DNS record (needs the WS01 client)
-A wrong `A` record for `ws01.lab.local` sends remote support to the wrong address. Check with `Resolve-DnsName`, compare with the DHCP lease, delete the record and let the PC register again (`ipconfig /registerdns`).
+### WIN-005 · Can't reach WS01 by name (stale DNS record)
+- **Check:** `Resolve-DnsName ws01.lab.local` gives 10.10.10.199, but the DHCP lease says WS01 has 10.10.10.100.
+- **Impact:** remote PowerShell support (WinRM, port 5985) to `ws01.lab.local` times out.
+- **Fix:** delete the wrong `A` record on DC01, run `ipconfig /registerdns` on WS01, check the name now resolves to .100 and port 5985 answers.
+- **Gotcha:** the server was right straight away, but the test from DC01 still went to .199, because DC01 had cached the old answer (`Get-DnsClientCache`). `Clear-DnsClientCache` (or `ipconfig /flushdns`) on the machine doing the lookup. The same applies to a user's PC after a DNS change.
+- Evidence: [scenario-5.txt](evidence/scenario-5.txt)
+
+### WS01 · Joining a PC to the domain and checking it
+Before the join: the PC got its address, gateway and DNS server from DC01's DHCP, found the domain controller through the `_ldap._tcp.dc._msdcs` SRV record and could reach LDAP (port 389). After the join it landed in `OU=Computers` and received `C - Workstation baseline` (USB block `Deny_All = 1`). Secure channel and time source checked with `nltest /sc_verify` and `w32tm`.
+- Scripts: [Join-LabDomain.ps1](Join-LabDomain.ps1), [Test-ClientHealth.ps1](Test-ClientHealth.ps1)
+- Evidence: [ws01-domain-join.txt](evidence/ws01-domain-join.txt), [ws01-client-health.txt](evidence/ws01-client-health.txt)

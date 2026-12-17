@@ -36,7 +36,7 @@ try {
   }
   # Lab secrets reach the guest only as environment variables of this one process.
   # '--' is quoted because PowerShell swallows a bare -- passed to a function.
-  Guest run --putenv "LAB_DSRM=$($s.DsrmPassword)" --putenv "LAB_USERPW=$($s.DefaultUserPassword)" `
+  Guest run --putenv "LAB_DSRM=$($s.DsrmPassword)" --putenv "LAB_USERPW=$($s.DefaultUserPassword)" --putenv "LAB_ADMIN=$($s.LabAdmin)" `
     --exe 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe' '--' `
     powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "${prep}C:\lab-drop\run.ps1 *>&1 | Out-String -Width 180"
 } finally { Remove-Item $work -Recurse -Force }

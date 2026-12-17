@@ -1,0 +1,99 @@
+﻿# Client health - WS01 - 2026-12-17 01:51
+PS> nltest /sc_verify:lab.local   (secure channel between this PC and the domain)
+Flags: b0 HAS_IP  HAS_TIMESERV 
+Trusted DC Name \\DC01.lab.local 
+Trusted DC Connection Status Status = 0 0x0 NERR_Success
+Trust Verification Status = 0 0x0 NERR_Success
+The command completed successfully
+
+PS> Test-ComputerSecureChannel
+True
+
+PS> w32tm /query /source   (Kerberos fails if the clock is more than 5 minutes off)
+DC01.lab.local 
+
+PS> ipconfig /all (DNS and DHCP from DC01)
+
+
+InterfaceAlias : Ethernet
+IPv4Address    : 10.10.10.100
+Gateway        : 10.10.10.1
+DnsServers     : 10.10.10.10
+
+
+
+PS> gpupdate /force
+Updating policy...
+
+
+
+Computer Policy update has completed successfully.
+
+User Policy update has completed successfully.
+
+
+
+
+PS> gpresult /r /scope computer
+
+Microsoft (R) Windows (R) Operating System Group Policy Result tool v2.0
+c Microsoft Corporation. All rights reserved.
+
+Created on ?12/?17/?2026 at 1:51:53 AM
+
+
+
+RSOP data for  on WS01 : Logging Mode
+--------------------------------------
+
+OS Configuration:            Member Server
+OS Version:                  10.0.20348
+Site Name:                   Default-First-Site-Name
+Roaming Profile:             
+Local Profile:               
+Connected over a slow link?: No
+
+
+COMPUTER SETTINGS
+------------------
+    CN=WS01,OU=Computers,OU=LAB Company,DC=lab,DC=local
+    Last time Group Policy was applied: 12/17/2026 at 1:51:42 AM
+    Group Policy was applied from:      DC01.lab.local
+    Group Policy slow link threshold:   500 kbps
+    Domain Name:                        LAB
+    Domain Type:                        Windows 2008 or later
+
+    Applied Group Policy Objects
+    -----------------------------
+        C - Workstation baseline
+        Default Domain Policy
+
+    The following GPOs were not applied because they were filtered out
+    -------------------------------------------------------------------
+        Local Group Policy
+            Filtering:  Not Applied (Empty)
+
+    The computer is a part of the following security groups
+    -------------------------------------------------------
+        BUILTIN\Administrators
+        Everyone
+        BUILTIN\Users
+        NT AUTHORITY\NETWORK
+        NT AUTHORITY\Authenticated Users
+        This Organization
+        WS01$
+        Domain Computers
+        Authentication authority asserted identity
+        System Mandatory Level
+        
+
+PS> Get-ItemProperty HKLM:\SOFTWARE\Policies\Microsoft\Windows\RemovableStorageDevices\{53f5630d-...} (USB block from 'C - Workstation baseline')
+
+
+Deny_All : 1
+
+
+
+PS> Test-Path \\DC01\Sales ; Get-SmbConnection
+True
+
