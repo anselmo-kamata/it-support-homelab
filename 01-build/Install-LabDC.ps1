@@ -18,7 +18,8 @@ if ((Get-CimInstance Win32_ComputerSystem).PartOfDomain -eq $false) {
   Set-DnsClientServerAddress -InterfaceIndex $nic.ifIndex -ServerAddresses 127.0.0.1
   Install-WindowsFeature AD-Domain-Services, DNS, DHCP -IncludeManagementTools | Out-Null
   Install-ADDSForest -DomainName $Domain -DomainNetbiosName $NetBios -InstallDns `
-    -SafeModeAdministratorPassword $DsrmPassword -Force   # reboots
+    -SafeModeAdministratorPassword $DsrmPassword -NoRebootOnCompletion -Force
+  'Forest created. Restart DC01 now (on this host a full power off/on, see README).'
 }
 else {
   # Pass 2: DNS forwarder + DHCP scope for the lab clients
