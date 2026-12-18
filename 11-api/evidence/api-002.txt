@@ -1,0 +1,18 @@
+# API-002 - Orders API http://127.0.0.1:8085 - 2026-12-18 21:56
+
+# API-002  Reporting tool gets 403 when it tries to create a test order.
+
+$ curl -i -X POST "http://127.0.0.1:8085/api/v1/orders" \
+    -H "Authorization: Bearer $TOKEN_REPORTING" \
+    -H "Content-Type: application/json" -d '{"customer_id": 12, "total": 49.9}'
+HTTP 403
+X-Request-Id: req-c8d57b82
+Content-Type: application/json
+{
+  "error": "insufficient_scope",
+  "message": "Token 'reporting-tool' has ['orders:read'], this call needs 'orders:write'.",
+  "request_id": "req-c8d57b82"
+}
+
+# 401 = who are you; 403 = I know you, but you may not do this. The token only has orders:read. Not a bug: creating orders is the shop integration's job. Explained to the requester; no scope change without the API owner's approval.
+

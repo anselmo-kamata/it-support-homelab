@@ -1,0 +1,23 @@
+# API-004 - Orders API http://127.0.0.1:8085 - 2026-12-18 21:57
+
+# API-004  Nightly export script fails half-way with 429. Replaying its loop (one request per order, no pause):
+
+30 requests in a row -> {200: 20, 429: 10}
+first 429 at request 21, Retry-After: 10s
+{
+  "error": "rate_limited",
+  "message": "Limit is 20 requests per 10 s.",
+  "request_id": "req-cccb49d8"
+}
+
+# Limit is 20 per 10 s. Two fixes for the script owner: wait Retry-After seconds on 429, and fetch 200 orders per page instead of one call per order (30 calls -> 1).
+
+$ curl -i -X GET "http://127.0.0.1:8085/api/v1/orders?per_page=200" \
+    -H "Authorization: Bearer $TOKEN_REPORTING"
+HTTP 200
+X-Request-Id: req-8f472f98
+X-RateLimit-Remaining: 19
+Content-Type: application/json
+
+one call returned 200 orders, X-RateLimit-Remaining: 18
+

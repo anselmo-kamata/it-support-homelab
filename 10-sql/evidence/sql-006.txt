@@ -1,0 +1,21 @@
+# SQL-006 - orders.db (SQLite 3.45.1) - 2026-12-18 21:55
+
+# SQL-006  User sent a screenshot with 'Something went wrong, reference req-778301'. Find it in the app log:
+
+sql> SELECT ts, level, service, message FROM app_log WHERE request_id = ?
+     ts                  | level | service    | message                             
+     --------------------+-------+------------+-------------------------------------
+     2026-12-17 09:13:30 | ERROR | orders-api | order 104233: payment status unknown
+
+# Is it only this user? Errors per service and minute around that time:
+
+sql> SELECT substr(ts, 1, 16) AS minute, service, COUNT(*) AS errors FROM app_log WHERE level = 'ERROR' AND ts >= '2026-12-17 09:00' GROUP BY minute, service ORDER BY minute
+     minute           | service    | errors
+     -----------------+------------+-------
+     2026-12-17 09:12 | payments   | 2     
+     2026-12-17 09:13 | orders-api | 1     
+     2026-12-17 09:13 | payments   | 1     
+     2026-12-17 09:20 | payments   | 1     
+
+# Several timeouts to the payment provider in the same minutes: not a single-user issue. Raised as a major incident to L2/payments with the request IDs and times.
+

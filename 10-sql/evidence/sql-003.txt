@@ -1,0 +1,34 @@
+# SQL-003 - orders.db (SQLite 3.45.1) - 2026-12-18 21:55
+
+# SQL-003  Finance: 'November revenue in the report is higher than in the bank statement.'
+
+sql> SELECT ROUND(SUM(o.total), 2) AS revenue_report FROM orders o JOIN payments p ON p.order_id = o.id WHERE o.status IN ('PAID','SHIPPED') AND o.created_at < '2026-12-01'
+     revenue_report
+     --------------
+     53785498.53   
+
+# The report joins orders to payments. If an order has two payment rows, the join counts it twice. Look for duplicates:
+
+sql> SELECT order_id, COUNT(*) AS payment_rows, provider_ref FROM payments GROUP BY order_id HAVING COUNT(*) > 1 ORDER BY order_id LIMIT 5
+     order_id | payment_rows | provider_ref
+     ---------+--------------+-------------
+     500      | 2            | PSP-0000500 
+     1000     | 2            | PSP-0001000 
+     2000     | 2            | PSP-0002000 
+     2500     | 2            | PSP-0002500 
+     3000     | 2            | PSP-0003000 
+
+sql> SELECT COUNT(*) AS orders_with_duplicates FROM (SELECT order_id FROM payments GROUP BY order_id HAVING COUNT(*) > 1)
+     orders_with_duplicates
+     ----------------------
+     354                   
+
+# Correct figure: count each order once.
+
+sql> SELECT ROUND(SUM(total), 2) AS revenue_correct FROM orders WHERE status IN ('PAID','SHIPPED') AND created_at < '2026-12-01' AND id IN (SELECT order_id FROM payments WHERE status = 'CAPTURED')
+     revenue_correct
+     ---------------
+     53675661.21    
+
+# Sent both numbers and the duplicate list to Finance; report query fix and duplicate clean-up handed to the app team (same provider_ref = retry, not a second payment).
+

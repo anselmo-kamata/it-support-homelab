@@ -2,3 +2,7 @@
 *.iso
 *.vdi
 evidence/raw/
+*.local.json
+10-sql/orders.db
+11-api/logs/
+__pycache__/

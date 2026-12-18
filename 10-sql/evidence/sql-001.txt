@@ -1,0 +1,19 @@
+# SQL-001 - orders.db (SQLite 3.45.1) - 2026-12-18 21:55
+
+# SQL-001  'I can't log in to the Orders app' (joao.santos). AD account is fine, so check the app's own user table.
+
+sql> SELECT username, status, failed_logins, last_login FROM app_users WHERE username = ?
+     username    | status | failed_logins | last_login         
+     ------------+--------+---------------+--------------------
+     joao.santos | LOCKED | 5             | 2026-12-16 10:00:00
+
+# Locked by the app after 5 wrong passwords. Identity confirmed by phone, so unlock: SELECT first, then UPDATE with the same WHERE, inside a transaction.
+
+sql> UPDATE app_users SET status = 'ACTIVE', failed_logins = 0 WHERE username = ? AND status = 'LOCKED'
+     (1 row(s) affected)
+
+sql> SELECT username, status, failed_logins FROM app_users WHERE username = ?
+     username    | status | failed_logins
+     ------------+--------+--------------
+     joao.santos | ACTIVE | 0            
+

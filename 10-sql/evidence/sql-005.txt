@@ -1,0 +1,25 @@
+# SQL-005 - orders.db (SQLite 3.45.1) - 2026-12-18 21:55
+
+# SQL-005  'The customer screen takes ages to load.' The screen runs this query:
+
+sql> EXPLAIN QUERY PLAN SELECT id, status, total, created_at FROM orders WHERE customer_id = 1234 ORDER BY created_at DESC
+     id | parent | notused | detail                      
+     ---+--------+---------+-----------------------------
+     3  | 0      | 0       | SCAN orders                 
+     15 | 0      | 0       | USE TEMP B-TREE FOR ORDER BY
+
+# SCAN = reads all 200,000 orders. Average 19.2 ms per call (50 runs).
+
+# Index on the column in the WHERE clause (done in the maintenance window, agreed with the app owner):
+
+sql> CREATE INDEX ix_orders_customer ON orders(customer_id)
+     (done)
+
+sql> EXPLAIN QUERY PLAN SELECT id, status, total, created_at FROM orders WHERE customer_id = 1234 ORDER BY created_at DESC
+     id | parent | notused | detail                                                      
+     ---+--------+---------+-------------------------------------------------------------
+     4  | 0      | 0       | SEARCH orders USING INDEX ix_orders_customer (customer_id=?)
+     17 | 0      | 0       | USE TEMP B-TREE FOR ORDER BY                                
+
+# SEARCH USING INDEX. Average 0.35 ms per call, about 55x faster.
+

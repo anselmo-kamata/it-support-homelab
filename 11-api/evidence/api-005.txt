@@ -1,0 +1,20 @@
+# API-005 - Orders API http://127.0.0.1:8085 - 2026-12-18 21:57
+
+# API-005  Finance: 'the export has only 50 cancelled orders, the app shows thousands'.
+
+$ curl -s "http://127.0.0.1:8085/api/v1/orders?status=CANCELLED" -H "Authorization: Bearer $TOKEN_REPORTING"
+{
+  "page": 1,
+  "per_page": 50,
+  "total": 11957,
+  "total_pages": 240,
+  "next": "/api/v1/orders?status=CANCELLED&page=2&per_page=50"
+}
+rows in data: 50
+
+# The response is paginated: total 11957, 240 pages, and 'next' points to page 2. The export read only page 1. Following 'next' until it is null:
+
+60 calls, 11957 cancelled orders (API total: 11957)
+
+# Numbers match. Gave Finance the corrected export script (loop on 'next', per_page=200).
+

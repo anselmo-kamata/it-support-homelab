@@ -1,0 +1,60 @@
+# API-003 - Orders API http://127.0.0.1:8085 - 2026-12-18 21:56
+
+# API-003  Shop integration: 'orders from the new checkout page are rejected'. Ask for the exact request body and replay it.
+
+$ curl -i -X POST "http://127.0.0.1:8085/api/v1/orders" \
+    -H "Authorization: Bearer $TOKEN_SHOP" \
+    -H "Content-Type: application/json" -d '{"customer_id": "12", "total": "49,90", "currency": "PLZ"}'
+HTTP 400
+X-Request-Id: req-d2b3189a
+Content-Type: application/json
+{
+  "error": "validation_failed",
+  "message": "The order was not created.",
+  "request_id": "req-d2b3189a",
+  "details": [
+    {
+      "field": "customer_id",
+      "problem": "required, must be an integer"
+    },
+    {
+      "field": "total",
+      "problem": "required, must be a number greater than 0"
+    },
+    {
+      "field": "currency",
+      "problem": "must be PLN or EUR"
+    }
+  ]
+}
+
+# Three field errors: customer_id sent as text, total with a comma as decimal separator, currency typo. Also seen in the same release:
+
+$ curl -i -X POST "http://127.0.0.1:8085/api/v1/orders" \
+    -H "Authorization: Bearer $TOKEN_SHOP" \
+    -H "Content-Type: application/json" -d '{"customer_id": 12, "total": 49.9,}'
+HTTP 400
+X-Request-Id: req-422425dd
+Content-Type: application/json
+{
+  "error": "invalid_json",
+  "message": "Body is not valid JSON: Expecting property name enclosed in double quotes at position 34.",
+  "request_id": "req-422425dd"
+}
+
+# Trailing comma = not valid JSON. Sent both findings to the checkout developers. Corrected request:
+
+$ curl -i -X POST "http://127.0.0.1:8085/api/v1/orders" \
+    -H "Authorization: Bearer $TOKEN_SHOP" \
+    -H "Content-Type: application/json" -d '{"customer_id": 12, "total": 49.9, "currency": "PLN"}'
+HTTP 201
+X-Request-Id: req-b7901bb5
+Location: /api/v1/orders/200001
+Content-Type: application/json
+{
+  "id": 200001,
+  "status": "NEW",
+  "customer_id": 12,
+  "total": 49.9
+}
+

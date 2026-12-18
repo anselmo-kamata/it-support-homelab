@@ -1,0 +1,49 @@
+# API-006 - Orders API http://127.0.0.1:8085 - 2026-12-18 21:58
+
+# API-006  Several users report 'Something went wrong' in the shop. Lab switch: the database becomes unreachable.
+
+$ curl -i -X GET "http://127.0.0.1:8085/api/v1/orders/1" \
+    -H "Authorization: Bearer $TOKEN_REPORTING"
+HTTP 500
+X-Request-Id: req-2296ee56
+Content-Type: application/json
+{
+  "error": "internal_error",
+  "message": "Something went wrong. Quote the request_id to support.",
+  "request_id": "req-2296ee56"
+}
+
+# The 500 says nothing useful to the user, but gives a request_id. Search the API log for req-2296ee56:
+
+  2026-12-18 21:58:11 ERROR req-2296ee56 database error: unable to open database file
+  2026-12-18 21:58:11 ERROR req-2296ee56 GET /api/v1/orders/1 -> 500 internal_error
+
+# Database error. Confirm with the health endpoint (no token needed), which checks the dependencies:
+
+$ curl -i -X GET "http://127.0.0.1:8085/api/v1/health"
+HTTP 503
+X-Request-Id: req-c65cdd36
+Content-Type: application/json
+{
+  "status": "degraded",
+  "database": "error: unable to open database file"
+}
+
+# 503 degraded, database error: not an API bug and not one user. Raised as a major incident to the database team with the request IDs and the time it started. After their fix:
+
+$ curl -i -X GET "http://127.0.0.1:8085/api/v1/health"
+HTTP 200
+X-Request-Id: req-a77f1672
+Content-Type: application/json
+{
+  "status": "ok",
+  "database": "ok"
+}
+
+$ curl -i -X GET "http://127.0.0.1:8085/api/v1/orders/1" \
+    -H "Authorization: Bearer $TOKEN_REPORTING"
+HTTP 200
+X-Request-Id: req-974d73de
+X-RateLimit-Remaining: 18
+Content-Type: application/json
+

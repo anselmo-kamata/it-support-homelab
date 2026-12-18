@@ -1,0 +1,37 @@
+# SQL-004 - orders.db (SQLite 3.45.1) - 2026-12-18 21:55
+
+# SQL-004  Sales: 'Customers with no orders are missing from the follow-up list.'
+
+sql> SELECT COUNT(DISTINCT c.id) AS customers_in_report FROM customers c JOIN orders o ON o.customer_id = c.id
+     customers_in_report
+     -------------------
+     1850               
+
+sql> SELECT COUNT(*) AS customers_total FROM customers
+     customers_total
+     ---------------
+     2000           
+
+# INNER JOIN keeps only customers that have orders. LEFT JOIN keeps everyone; customers without orders get NULLs.
+
+sql> SELECT c.id, c.name, c.country, COUNT(o.id) AS orders FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.id HAVING COUNT(o.id) = 0 LIMIT 5
+     id   | name          | country | orders
+     -----+---------------+---------+-------
+     1851 | Anna Silva    | DE      | 0     
+     1852 | Pawel Lis     | PT      | 0     
+     1853 | Maria Santos  | DE      | 0     
+     1854 | Jan Zielinska | PL      | 0     
+     1855 | Lena Nowak    | UK      | 0     
+
+sql> SELECT COUNT(*) AS customers_without_email FROM customers WHERE email IS NULL
+     customers_without_email
+     -----------------------
+     20                     
+
+# Also: 'WHERE email = NULL' returns nothing; NULL needs IS NULL. Sent the corrected query to Sales.
+
+sql> SELECT COUNT(*) AS wrong_way FROM customers WHERE email = NULL
+     wrong_way
+     ---------
+     0        
+
